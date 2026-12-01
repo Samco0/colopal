@@ -15,10 +15,10 @@ let colors = [
 ]
 
 const schemes = [
-    [-40, -20, 0, 20, 40],     // analogická
-    [0, 15, 30, 180, 195],     // komplementární
-    [0, 120, 240, 20, 140],    // triáda
-    [0, 150, 210, 15, -15]     // split-complementary
+    { main: [-25, 0, 25], accent: 180 },
+    { main: [-15, 0, 15], accent: 150 },
+    { main: [0, 10, -10], accent: 30 },
+    { main: [-30, 0, 30], accent: 120 },
 ];
 
 function rand(min, max) {
@@ -47,24 +47,29 @@ function text_color_for(hex) {
 
 function generate_palette(count) {
     const base_hue = rand(0, 360);
-    const base_sat = rand(45, 80);
-    const offsets = schemes[Math.floor(Math.random() * schemes.length)];
+    const base_sat = rand(40, 70);
+    const scheme = schemes[Math.floor(Math.random() * schemes.length)];
+
+    const lightness = [22, 38, 55, 72, 90];
 
     let palette = [];
     for (let i = 0; i < count; i++) {
+        const is_accent = i === Math.floor(count / 2) + 1;
+        const hue_offset = is_accent
+            ? scheme.accent
+            : scheme.main[i % scheme.main.length];
+
         palette.push({
-            h: base_hue + offsets[i % offsets.length] + rand(-6, 6),
-            s: Math.max(20, Math.min(95, base_sat + rand(-12, 12))),
-            l: 25 + (60 / (count - 1)) * i + rand(-4, 4)
+            h: base_hue + hue_offset + rand(-4, 4),
+            s: is_accent
+                ? Math.min(85, base_sat + 15)
+                : base_sat + rand(-10, 10) - (lightness[i] > 80 ? 15 : 0),
+            l: lightness[i % lightness.length] + rand(-3, 3)
         });
     }
 
     palette.sort((a, b) => a.l - b.l);
     return palette.map(c => hsl_to_hex(c.h, c.s, c.l));
-}
-
-function generate_random(max) {
-    return Math.floor(Math.random() * max);
 }
 
 function build_colors() {
